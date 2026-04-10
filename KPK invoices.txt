@@ -1,0 +1,74 @@
+KPK invoices 
+Execute on Sever 10.146.10.63,63146 and BRA production.
+98 invoices will be inserted 
+
+select distinct * into #KPK from  (                      
+select  distinct                    
+vrm.Return_ID,Buyer_Computer_No,Buyer_NTN,Buyer_CNIC,Buyer_Name,Buyer_Trust_Status,Buyer_Type,Doc_Type,Doc_No_Char                      
+,Doc_No_Num,Doc_Date,Doc_Period,Sale_Type,Rate_ID,Rate_Value,Sale_Value,VAT_Amount,Extra_VAT,0 as VAT_Withheld,Rec_Source                      
+,[File_ID],isRegister,districtbuyerid,hscode,0 AS VatTaxReverse,0 AS Extra_Tax,0 as further_tax,0 Quantity,rm.computer_no                      
+,concat(rm.NTN,'-',rm.NTN_chk) as Splr_NTN,vrm.Tax_Period,DSI_ID as Commercial_DSI_ID,--3  as  Province_ID                      
+(select Province_ID from pra..Ref_Provinces where isActive=1 and Province_Name='KHYBER PAKHTUNKHWA'  and  Country_ID=1 ) as Province_ID,                      
+(select top 1 Business_Name from kpk.dbo.reg_business rb with(nolock)                    
+where isactive=1 and len(strn)=13                    
+and rb.computer_no=rm.computer_no) as Name,rm.CNIC,                      
+0 as KPR_VAT_Amount                      
+                     
+from                      
+kpk.dbo.vat_rtn_main vrm  with(nolock)                      
+inner join kpk.dbo.vat_dsi_details dsi  with(nolock)                      
+on vrm.return_id=dsi.return_Id --and convert(varchar, vrm.Entry_Date, 112) = convert(varchar, GETDATE() -1, 112)      DISABLED BY SAJJAD(DBA) ON 14062021                
+and vrm.Tax_Period>='202103'        
+and dsi.Buyer_Computer_No NOT IN (264, 438, 814, 999, 1000, 432)  
+and vrm.return_status=3 and vrm.isactive=1                      
+and dsi.Doc_Type in (4,5,6) and dsi.isActive=1 and isnull(dsi.vat_amount,0)>0                
+and isnull(dsi.FBR_imported,0)=1  and  isnull(dsi.isUsed,0) in (0,2)                      
+inner join vat_central.dbo.Commercial_NTN cn  with(nolock)                      
+on left(dsi.Buyer_NTN,7)=cn.NTN and isnull(cn.IsKPK,0)=1   and cn.isactive=1                      
+inner join kpk.dbo.reg_main rm   with(nolock)                      
+on vrm.computer_no=rm.computer_no  and rm.isActive=1      
+AND ( ( Buyer_NTN IN ( '0804143-1','0815070-2') AND 1=1 )      
+OR      
+( Buyer_NTN NOT IN ( '0804143-1','0815070-2'      
+ )
+AND Buyer_NTN != CONCAT(rm.NTN, '-', rm.NTN_chk)      
+)) AND dsi.DSI_ID IN ( 11531418
+,10001212
+,11531419
+,11531417
+,11854001
+,10410662
+,11854000
+,11531420
+,9533711)
+--AND Buyer_NTN!=concat(rm.NTN,'-',rm.NTN_chk)            
+               
+--where  not exists (select Commercial_DSI_ID from vat_central.dbo.Commercial_VAT_DSI_Details  with(nolock) where dsi.DSI_ID= Commercial_DSI_ID and isActive=1)                      
+                     
+) Total                      
+                     
+insert into vat_central.dbo.Commercial_VAT_DSI_Details                      
+(                      
+Return_ID,Buyer_Computer_No,Buyer_NTN,Buyer_CNIC,Buyer_Name,Buyer_Trust_Status,Buyer_Type,Doc_Type,Doc_No_Char                      
+,Doc_No_Num,Doc_Date,Doc_Period,Sale_Type,Rate_ID,Rate_Value,Sale_Value,VAT_Amount,Extra_VAT,VAT_Withheld,Rec_Source                      
+,File_ID,isRegister,districtbuyerid,hscode,VatTaxReverse,Extra_Tax,further_tax,Quantity,Splr_Computer_No                      
+,Splr_NTN,Tax_Period,Commercial_DSI_ID,Province_ID,splr_name,splr_Cnic,KPR_VAT_Amount                      
+                     
+)                      
+                     
+select   distinct                  
+Return_ID,Buyer_Computer_No,Buyer_NTN,Buyer_CNIC,Buyer_Name,Buyer_Trust_Status,Buyer_Type,Doc_Type,Doc_No_Char                      
+,Doc_No_Num,Doc_Date,Doc_Period,Sale_Type,Rate_ID,Rate_Value,Sale_Value,VAT_Amount,Extra_VAT,VAT_Withheld,Rec_Source                      
+,File_ID,isRegister,districtbuyerid,hscode,VatTaxReverse,Extra_Tax,further_tax,Quantity,computer_no                      
+,Splr_NTN,Tax_Period,Commercial_DSI_ID                      
+,Province_ID,Name,CNIC,KPR_VAT_Amount                      
+from  #KPK t                    
+--where Commercial_DSI_ID not in                  
+-- (SELECT Commercial_DSI_ID FROM vat_central.dbo.Commercial_VAT_DSI_Details cvdd WITH(NOLOCK) WHERE   Province_ID = 1 AND isActive = 1)                      
+WHERE NOT EXISTS (SELECT 1 FROM vat_central.dbo.Commercial_VAT_DSI_Details AS cvdd                
+                  WHERE t.Buyer_Computer_No = cvdd.Buyer_Computer_No    AND cvdd.isActive=1              
+                       AND t.Doc_Type = cvdd.Doc_Type                
+                 AND t.Doc_No_Num = cvdd.Doc_No_Num                
+                       AND t.Tax_Period = cvdd.Tax_Period                
+                       AND t.Splr_NTN = cvdd.Splr_NTN                
+                       AND t.Province_ID = cvdd.Province_ID          

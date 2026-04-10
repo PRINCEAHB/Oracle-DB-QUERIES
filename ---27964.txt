@@ -1,0 +1,104 @@
+---27964
+---FBR-3624282-Z9H0S6
+http://10.105.200.245:7000/PRALCollection/IRIS/_workitems/edit/27964/
+
+---id:27998
+---crm FBR-3624298-D7P5P4
+-----------------------------------efbr
+UPDATE rr
+SET
+    rr.request_status = 1,
+    rr.Status_Date = GETDATE(),
+    rr.Remarks = 'FBR-3624298-D7P5P4-As per direction of FBR',
+    rr.Revision_Valid_Upto = DATEADD(day, 30, GETDATE())
+--select rr.*
+FROM VAT.dbo.VAT_Rtn_Main AS vrm
+INNER JOIN eFBR.dbo.Revision_Request AS rr
+    ON vrm.Return_ID = rr.Document_Id
+   AND rr.IsActive = 1
+WHERE vrm.Computer_No IN (
+        SELECT rm.Computer_No
+        FROM eFBR.dbo.Reg_Main AS rm
+        WHERE rm.NTN = '7203188'
+          AND rm.isActive = 1
+      )
+  AND vrm.Tax_Period between 202001 and 202111
+  AND vrm.Return_Status = 3
+  AND vrm.isActive = 1 and Document_Type = 'VT';
+
+-----------------------------------------IRIS
+
+select * from iris.workflow where  registration_no = '7203188' and period_start_date between '01-DEC-21' and '01-Jan-23' and task_code = '2175'
+and case_stage_code =1 ;
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------
+---FBR-3624349-J7F9R4
+-------------------------------------efbr
+--	UPDATE rr
+--SET
+--    rr.request_status = 1,
+--    rr.Status_Date = GETDATE(),
+--    rr.Remarks = 'FBR-3624298-D7P5P4-As per direction of FBR',
+--    rr.Revision_Valid_Upto = DATEADD(day, 30, GETDATE())
+--select rr.*
+FROM VAT.dbo.VAT_Rtn_Main AS vrm
+INNER JOIN eFBR.dbo.Revision_Request AS rr
+    ON vrm.Return_ID = rr.Document_Id
+   AND rr.IsActive = 1
+WHERE vrm.Computer_No IN (
+        SELECT rm.Computer_No
+        FROM eFBR.dbo.Reg_Main AS rm
+        WHERE rm.NTN = '4226766'
+          AND rm.isActive = 1
+      )
+  AND vrm.Tax_Period between 201705 and 202111 
+  AND vrm.Return_Status = 3
+  AND vrm.isActive = 1 and Document_Type = 'VT';
+
+
+-----------------------------------------------iris
+
+select * from iris.workflow where  registration_no = '4226766' and period_start_date between '01-DEC-21' and '01-Jan-23' and task_code = '2175'
+and case_stage_code =1 ;
+
+
+--------------------------------------------------------------------------------------------
+
+---task-id :http://10.105.200.245:7000/PRALCollection/IRIS/_workitems/edit/28039
+----fbr: FBR-3624349-J7F9R4
+----EFBR-177
+UPDATE rr
+    SET
+    rr.request_status = 1,
+    rr.Status_Date = GETDATE(),
+    rr.Remarks = 'FBR-3624298-D7P5P4-As per direction of FBR',
+    rr.Revision_Valid_Upto = DATEADD(day, 30, GETDATE())
+--select rr.*
+FROM VAT.dbo.VAT_Rtn_Main AS vrm
+INNER JOIN eFBR.dbo.Revision_Request AS rr
+    ON vrm.Return_ID = rr.Document_Id
+   AND rr.IsActive = 1
+WHERE vrm.Computer_No IN (
+        SELECT rm.Computer_No
+        FROM eFBR.dbo.Reg_Main AS rm
+        WHERE rm.NTN = '4226766'
+          AND rm.isActive = 1
+      )
+  AND vrm.Tax_Period between 201705 and 202111
+  AND vrm.Return_Status = 3
+  AND vrm.isActive = 1
+  and Document_Type = 'VT'
+
+----------------------------------------IRIS
+
+select * from iris.workflow where  registration_no = '4226766' and period_start_date between '01-DEC-21' and '01-Jan-23' and task_code = '2175'
+and case_stage_code =1 ;
+
+--------------------------COMMERCIAL TABLE
+/* COMMERCIAL_VAT_DSI_DETAILS
+PROVINCE_ID=4  BRA
+PROVINCE_ID=5  SRB
+PROVINCE_ID =1 KPRA
+
+*/
